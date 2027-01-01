@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>我的待办清单</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 32px 16px;
+      background: linear-gradient(135deg, #eef2ff, #f8fafc 55%, #ecfeff);
+      color: #172033; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .app { width: min(100%, 620px); margin: 30px auto; }
+    .card {
+      background: rgba(255,255,255,.94); border: 1px solid #e6eaf2;
+      border-radius: 22px; padding: 28px; box-shadow: 0 18px 55px rgba(35,48,80,.09);
+    }
+    .eyebrow { color: #64748b; font-size: 13px; letter-spacing: .08em; font-weight: 700; }
+    h1 { margin: 8px 0 6px; font-size: clamp(27px, 6vw, 36px); }
+    .sub { margin: 0 0 24px; color: #64748b; }
+    form { display: flex; gap: 10px; }
+    input {
+      min-width: 0; flex: 1; padding: 14px 15px; border: 1px solid #d9e0ec;
+      border-radius: 12px; font-size: 16px; outline: none;
+    }
+    input:focus { border-color: #6478e8; box-shadow: 0 0 0 3px #6478e822; }
+    button { border: 0; border-radius: 12px; padding: 12px 17px; font-size: 15px; font-weight: 650; cursor: pointer; }
+    .add { background: #5266df; color: white; }
+    .add:hover { background: #4054ca; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 12px; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter { background: transparent; color: #64748b; padding: 8px 11px; }
+    .filter.active { background: #eef0ff; color: #4054ca; }
+    .count { color: #64748b; font-size: 13px; white-space: nowrap; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li {
+      display: flex; align-items: center; gap: 12px; padding: 14px 4px;
+      border-bottom: 1px solid #edf0f5;
+    }
+    li:last-child { border-bottom: 0; }
+    li input[type="checkbox"] { width: 19px; height: 19px; accent-color: #5266df; flex: none; }
+    .task { flex: 1; overflow-wrap: anywhere; }
+    li.done .task { color: #9aa4b4; text-decoration: line-through; }
+    .delete { background: transparent; color: #94a0b2; padding: 7px 9px; }
+    .delete:hover { background: #fff1f2; color: #e11d48; }
+    .empty { text-align: center; color: #94a0b2; padding: 34px 10px 20px; }
+    .footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; color: #94a0b2; font-size: 12px; }
+    .clear { background: transparent; color: #64748b; padding: 6px 0; font-size: 12px; }
+    @media (max-width: 440px) {
+      body { padding: 12px; } .app { margin: 16px auto; } .card { padding: 21px 17px; }
+      form { flex-direction: column; } .add { width: 100%; } .toolbar { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card">
+      <div class="eyebrow">MY LITTLE PLANNER</div>
+      <h1>我的待办清单 ✨</h1>
+      <p class="sub">把想做的事写下来，一件一件完成。</p>
+      <form id="todo-form">
+        <input id="todo-input" type="text" maxlength="120" placeholder="例如：今天读 20 分钟书" autocomplete="off" aria-label="输入待办事项">
+        <button class="add" type="submit">＋ 添加任务</button>
+      </form>
+      <div class="toolbar">
+        <div class="filters" aria-label="筛选任务">
+          <button class="filter active" type="button" data-filter="all">全部</button>
+          <button class="filter" type="button" data-filter="active">未完成</button>
+          <button class="filter" type="button" data-filter="done">已完成</button>
+        </div>
+        <span class="count" id="count">0 项待完成</span>
+      </div>
+      <ul id="todo-list"></ul>
+      <div class="empty" id="empty">还没有任务，添加第一件小事吧！</div>
+      <div class="footer">
+        <span>任务只保存在当前浏览器中</span>
+        <button class="clear" id="clear-done" type="button">清除已完成</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    const STORAGE_KEY = "my-first-project-todos";
+    let todos = [];
+    let filter = "all";
+    try { todos = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { todos = []; }
+    const form = document.querySelector("#todo-form");
+    const input = document.querySelector("#todo-input");
+    const list = document.querySelector("#todo-list");
+    const empty = document.querySelector("#empty");
+    const count = document.querySelector("#count");
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(todos)); }
+    function render() {
+      list.replaceChildren();
+      const visible = todos.filter(t => filter === "all" || (filter === "active" ? !t.done : t.done));
+      empty.hidden = visible.length !== 0;
+      empty.textContent = todos.length === 0 ? "还没有任务，添加第一件小事吧！" : "这个分类暂时没有任务。";
+      count.textContent = todos.filter(t => !t.done).length + " 项待完成";
+      document.querySelectorAll(".filter").forEach(b => b.classList.toggle("active", b.dataset.filter === filter));
+      visible.forEach(todo => {
+        const li = document.createElement("li");
+        if (todo.done) li.classList.add("done");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox"; checkbox.checked = todo.done;
+        checkbox.setAttribute("aria-label", "标记完成");
+        checkbox.addEventListener("change", () => {
+          todo.done = checkbox.checked; save(); render();
+        });
+        const span = document.createElement("span");
+        span.className = "task"; span.textContent = todo.text;
+        const del = document.createElement("button");
+        del.className = "delete"; del.type = "button"; del.textContent = "删除";
+        del.setAttribute("aria-label", "删除 " + todo.text);
+        del.addEventListener("click", () => {
+          todos = todos.filter(t => t.id !== todo.id); save(); render();
+        });
+        li.append(checkbox, span, del); list.append(li);
+      });
+    }
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) { input.focus(); return; }
+      todos.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2), text, done: false });
+      input.value = ""; save(); render(); input.focus();
+    });
+    document.querySelectorAll(".filter").forEach(button => {
+      button.addEventListener("click", () => { filter = button.dataset.filter; render(); });
+    });
+    document.querySelector("#clear-done").addEventListener("click", () => {
+      todos = todos.filter(t => !t.done); save(); render();
+    });
+    render();
+  </script>
+</body>
+</html>
