@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171313">
+<title>金涛 · 嘴强王者</title>
+<style>
+:root{color-scheme:dark;--bg:#111010;--panel:#1d1919;--line:#342b2b;--red:#ff5a36;--muted:#a99b98}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#38201d 0,#111010 55%);color:#f7eeee;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:24px 16px 40px;display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:10px 2px 22px;border-bottom:1px solid var(--line)}
+.logo{width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#ff784d,#9d211c);display:grid;place-items:center;font-size:29px;box-shadow:0 8px 30px #ff492333}
+h1{font-size:25px;margin:0;letter-spacing:2px}header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.tag{margin-left:auto;border:1px solid #71352d;color:#ff987e;border-radius:99px;padding:6px 10px;font-size:12px;white-space:nowrap}
+.intro{padding:24px 4px 12px}.intro h2{font-size:19px;margin:0 0 8px}.intro p{color:var(--muted);line-height:1.7;margin:0;font-size:14px}
+#chat{flex:1;display:flex;flex-direction:column;gap:14px;padding:18px 0 24px}
+.msg{max-width:88%;padding:13px 15px;border-radius:17px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-top-left-radius:5px}
+.user{align-self:flex-end;background:#6d2a23;border:1px solid #914137;border-top-right-radius:5px}
+.who{font-size:11px;color:#ff9b83;margin-bottom:5px}.user .who{color:#ffd0c5}
+.composer{position:sticky;bottom:0;background:#111010ed;padding:12px 0 max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+form{display:flex;gap:9px}input{min-width:0;flex:1;background:#211c1c;color:white;border:1px solid #493737;border-radius:14px;padding:14px;font-size:15px;outline:none}input:focus{border-color:var(--red)}
+button{border:0;border-radius:14px;background:linear-gradient(135deg,#ff744e,#d83d2d);color:white;padding:0 20px;font-size:15px;font-weight:700;cursor:pointer}
+.hints{display:flex;gap:8px;overflow:auto;padding:12px 0 2px}.hint{flex:none;background:#211c1c;border:1px solid var(--line);color:#d9c9c5;border-radius:99px;padding:8px 11px;font-size:12px;cursor:pointer}
+.note{text-align:center;color:#887c79;font-size:11px;padding-top:10px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">🔥</div><div><h1>金涛</h1><p>嘴强王者 · 专治各种不服</p></div><span class="tag">地狱级毒舌</span></header>
+<section class="intro"><h2>来，今天想聊点什么？</h2><p>有话直说，别指望我顺着你。友情提示：这里主打幽默互怼，别把玩笑当判决书。</p></section>
+<section id="chat" aria-live="polite"><div class="msg bot"><div class="who">金涛</div>哟，终于来人了。说吧，今天又有什么惊天动地的想法？我已经准备好发表一点不太中听、但很有精神的意见了。</div></section>
+<div class="composer"><form id="form"><input id="input" autocomplete="off" placeholder="说点什么，让金涛怼怼你…" maxlength="500"><button>发送</button></form><div class="hints"><button class="hint" type="button">我觉得我很聪明</button><button class="hint" type="button">我今天啥也没干</button><button class="hint" type="button">你根本怼不过我</button></div><div class="note">当前为体验版：使用本地回复规则，不会调用真实 AI，也不会上传聊天内容。</div></div>
+</main>
+<script>
+const chat=document.getElementById('chat'),input=document.getElementById('input');
+const replies=[
+['你这话说得挺有勇气的，就是内容跟勇气暂时还没建立联系。','先别急着下结论，证据呢？总不能全靠气势撑场面吧。','你这个观点很有个性，个性到事实都不太认识它。'],
+['我不是不同意你，我只是想给逻辑一点时间追上你的表达。','这自信值得表扬。至于实力，咱们下次再通知它来。','你说得这么笃定，我差点以为你检查过答案了。'],
+['你这不是反驳，你这是给我的观点送了个练习题。','行，气势先记你一分。道理嘛，还在路上。','你先把话放这儿，我替你问问逻辑什么时候到。'],
+['你今天的效率主打一个稳定：稳定地没给任务造成任何压力。','休息可以，别把“明天开始”过成连续剧就行。','你这叫蓄力？我看像手机忘了插充电器。'],
+['好家伙，话筒递给你了，怎么逻辑还没开机？','你可以继续说，我的耐心比你这论据结实一点。','这波输出很猛，可惜命中率还得再练练。']
+];
+function add(text,cls,name){const el=document.createElement('div');el.className='msg '+cls;const who=document.createElement('div');who.className='who';who.textContent=name;el.append(who,document.createTextNode(text));chat.append(el);chat.scrollTop=chat.scrollHeight;el.scrollIntoView({behavior:'smooth',block:'end'});}
+function answer(s){const t=s.toLowerCase();let pool;
+if(/聪明|厉害|优秀|天才|牛/.test(t))pool=replies[1];
+else if(/没干|懒|休息|摸鱼/.test(t))pool=replies[3];
+else if(/怼不过|赢|打败|不服|闭嘴/.test(t))pool=replies[2];
+else if(/逻辑|道理|观点|事实|证明/.test(t))pool=replies[0];
+else pool=replies[4];
+return pool[Math.floor(Math.random()*pool.length)];}
+function send(s){s=s.trim();if(!s)return;add(s,'user','你');input.value='';setTimeout(()=>add(answer(s),'bot','金涛'),280);}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();send(input.value);});
+document.querySelectorAll('.hint').forEach(b=>b.addEventListener('click',()=>send(b.textContent)));
+</script>
+</body></html>
